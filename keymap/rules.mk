@@ -1,24 +1,30 @@
+# Minimal, fast, zero-bloat build: only core typing, layers, media, and Claude lamps.
 VIA_ENABLE = yes
 DYNAMIC_KEYMAP_ENABLE = yes
-
-TAP_DANCE_ENABLE = yes
-REPEAT_KEY_ENABLE = yes
-CAPS_WORD_ENABLE = yes
-COMBO_ENABLE = yes
-SECURE_ENABLE = yes
-SWAP_HANDS_ENABLE = yes
 RGB_MATRIX_CUSTOM_USER = yes
-
-# LEADER is off by request (it also forced Ctrl to be a tap dance, which made
-# every Ctrl chord late). Combos stay ON - they cost latency on their member keys
-# but they are wanted; see the note above key_combos[] in keymap.c.
-# LTO: this bootloader has failed to boot every image with >~83 KB of real code; LTO keeps us far below that.
+EXTRAKEY_ENABLE = yes
 LTO_ENABLE = yes
-# No key overrides left: Shift+Backspace=Delete was removed (Backspace must always go backward).
+
+# Eager press (0 ms press latency) + 15 ms deferred release; paired with the
+# per-key 45 ms chatter guard in keymap.c to block switch bounce on all 44 keys.
+DEBOUNCE_TYPE = asym_eager_defer_pk
+
+# Everything below disabled for maximum speed, lowest overhead, and native feel:
+TAP_DANCE_ENABLE = no
+REPEAT_KEY_ENABLE = no
+CAPS_WORD_ENABLE = no
+LAYER_LOCK_ENABLE = no
+COMBO_ENABLE = no
 KEY_OVERRIDE_ENABLE = no
-LAYER_LOCK_ENABLE = yes
-KEY_LOCK_ENABLE = yes
-DYNAMIC_MACRO_ENABLE = yes
+SECURE_ENABLE = no
+SWAP_HANDS_ENABLE = no
+KEY_LOCK_ENABLE = no
+DYNAMIC_MACRO_ENABLE = no
 AUTO_SHIFT_ENABLE = no
 AUTOCORRECT_ENABLE = no
 LEADER_ENABLE = no
+MOUSEKEY_ENABLE = no
+MAGIC_ENABLE = no
+SPACE_CADET_ENABLE = no
+COMMAND_ENABLE = no
+CONSOLE_ENABLE = no

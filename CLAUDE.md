@@ -213,6 +213,18 @@ EOF
   `THUMB_CHORD_HOLD` 30 ms. Don't give `Space L` Flow Tap back.
 - **All combos skip mid-word, none are exempt.** Exempting `_ - :` and `jk` made every
   `M , . ' J K` press wait `COMBO_TERM` mid-sentence.
+- **2026-12-18 minimal, ultra-fast pass.** Removed on request: `_WM` (Tmux + Windows) and all 15
+  Tmux macros, `COMBO_ENABLE = no`, `TAP_DANCE_ENABLE = no` (plain `KC_LSFT`), `REPEAT_KEY_ENABLE = no`,
+  `CAPS_WORD_ENABLE = no`, `LAYER_LOCK_ENABLE = no`, `SECURE_ENABLE = no`, `SWAP_HANDS_ENABLE = no`,
+  `KEY_LOCK_ENABLE = no`, `DYNAMIC_MACRO_ENABLE = no`, `MAGIC_ENABLE = no`, `MOUSEKEY_ENABLE = no`,
+  `SPACE_CADET_ENABLE = no`, `COMMAND_ENABLE = no`, `CONSOLE_ENABLE = no`, `CHORDAL_HOLD`,
+  `FLOW_TAP_TERM`, tri-layer, and nested layer-travel keys. `Space R` is plain `KC_SPC`, Left Shift
+  is plain `KC_LSFT`, `Fn` is instant `MO(_MEDIA)`, `◆` is plain `KC_F21`, `Play` is plain `KC_MPLY`.
+  Uses `asym_eager_defer_pk` (`DEBOUNCE = 8` ms) + `20 ms` per-key chatter guard in
+  `pre_process_record_kb()` (`28 ms` total lockout—50 ms blocked fast deliberate double-letters,
+  28 ms blocks chatter while keeping fast double-letters intact). Symbols (`Space L`) holds all 32
+  ANSI symbols with zero Shift (`~`, `|`, `_ + : " { } < >` added); Digits (`123`) keeps real `,`
+  and `.` for decimals/IPs; `Tab` (Nav) works on both hands and adds `KC_DEL` on `M`.
 - **`flash-th40.sh` mount race:** under `pipefail`, a `udisksctl mount` that lost to the desktop
   auto-mount exited the script silently with nothing written. Fixed with `|| true`.
 - **Tap-Super / hold-Super+Alt is impossible on this board, so don't re-attempt it.**

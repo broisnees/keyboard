@@ -28,10 +28,9 @@ layers:
   - K
   - L
   - ENT
-  - t: ⇧
-    h: tap ×2 Caps
+  - ⇧
   - t: '123'
-    h: one-shot
+    h: tap/hold
   - Z
   - X
   - C
@@ -48,104 +47,14 @@ layers:
   - t: Space
     h: hold Sym
   - t: Fn
-    h: hold System
-  - t: Space
-    h: hold Nav
+    h: Media
+  - Space
   - t: ◆
-    h: hold Tmux
+    h: Claude
   - t: ✓
     h: approve
   - t: ✕
     h: interrupt
-  Spare 1:
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
   Nav:
   - t: Esc
     s: '~'
@@ -171,23 +80,21 @@ layers:
   - LEFT
   - DOWN
   - UP
-  - RIGHT
+  - RGHT
   - ENT
-  - t: ⇧
-    h: tap ×2 Caps
+  - ⇧
   - t: ▽
     type: trans
   - PSCR
-  - Ctrl⇄Gui
+  - ''
   - WBAK
   - WFWD
-  - Repeat
-  - AltRep
   - ''
+  - ''
+  - DEL
   - F11
   - F12
-  - t: Layer
-    h: lock
+  - ''
   - t: ▽
     type: trans
   - t: ▽
@@ -198,15 +105,14 @@ layers:
     type: trans
   - t: ▽
     type: trans
-  - t: Space
-    h: held
-    type: held
-  - t: Tmux Windows
-    h: while held
-  - t: Digits
-    h: while held
-  - t: Spare 7
-    h: while held
+  - t: ▽
+    type: trans
+  - t: ▽
+    type: trans
+  - t: ▽
+    type: trans
+  - t: ▽
+    type: trans
   Symbols:
   - '`'
   - '!'
@@ -220,8 +126,7 @@ layers:
   - (
   - )
   - BSPC
-  - t: ▽
-    type: trans
+  - '~'
   - '-'
   - '='
   - ;
@@ -232,28 +137,19 @@ layers:
   - /
   - '?'
   - ENT
-  - t: ⇧
-    h: tap ×2 Caps
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
+  - ⇧
+  - '|'
+  - _
+  - +
+  - ':'
+  - '"'
+  - '{'
+  - '}'
   - t: \
     s: '|'
-  - ','
-  - .
-  - t: Layer
-    h: lock
+  - <
+  - '>'
+  - ''
   - t: ▽
     type: trans
   - t: ▽
@@ -273,183 +169,77 @@ layers:
     type: trans
   - t: ▽
     type: trans
-  System:
+  Media:
   - t: ▽
     type: trans
-  - t: Lock
-    h: at boot
+  - t: Backlight
+    h: on/off
+  - t: Aura
+    h: effect
+  - t: Rain
+    h: effect
+  - t: Layer
+    h: lights
   - t: Lamps
     h: on/off
   - t: Lamp −
     h: bright
   - t: Lamp +
     h: bright
-  - t: Layer
-    h: lights
-  - t: Aura
-    h: effect
-  - t: Rain
-    h: effect
-  - t: Backlight
-    h: on/off
-  - ''
+  - t: RGB −
+    h: bright
+  - t: RGB +
+    h: bright
   - ''
   - DEL
   - t: ▽
     type: trans
-  - t: Lock
-    h: keyboard
-  - t: Mirror
-    h: one-hand
-  - t: Caps
-    h: Word
-  - Repeat
+  - Caps
+  - ''
+  - t: Scr −
+    h: bright
+  - t: Scr +
+    h: bright
   - Prev
-  - t: Play
-    h: ×2 next ×3 prev
+  - Play
   - Next
   - Vol −
   - Vol +
+  - Mute
   - t: ▽
     type: trans
-  - t: ▽
-    type: trans
-  - t: Shift
-    h: one-shot
-  - t: Ctrl
-    h: one-shot
-  - t: Alt
-    h: one-shot
-  - t: Gui
-    h: one-shot
-  - t: Key
-    h: lock
-  - t: ⏺ 1
-    h: record
-  - t: ▶ 1
-    h: play
-  - t: ⏺ 2
-    h: record
-  - t: ▶ 2
-    h: play
-  - t: ⏹
-    h: stop rec
-  - t: Layer
-    h: lock
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
   - t: ▽
     type: trans
   - t: Base
-    h: drop all
+    h: reset
   - t: ▽
     type: trans
-  - t: Space
-    h: both spaces
-    type: held
+  - t: ▽
+    type: trans
   - t: Fn
     h: held
     type: held
-  - t: Space
-    h: both spaces
-    type: held
-  - t: Tmux Windows
-    h: stay
-  - t: Digits
-    h: stay
-  - t: Spare 7
-    h: stay
-  Tmux Windows:
-  - t: ▽
-    type: trans
-  - t: '1'
-    h: go to ws
-  - t: '2'
-    h: go to ws
-  - t: '3'
-    h: go to ws
-  - t: '4'
-    h: go to ws
-  - t: '5'
-    h: go to ws
-  - t: '6'
-    h: go to ws
-  - t: '7'
-    h: go to ws
-  - t: '8'
-    h: go to ws
-  - t: '9'
-    h: go to ws
-  - t: '10'
-    h: go to ws
   - t: ▽
     type: trans
   - t: ▽
     type: trans
-  - t: new win
-    h: ⌃b c
-  - t: split │
-    h: ⌃b %
-  - t: split ─
-    h: ⌃b "
-  - t: zoom
-    h: ⌃b z
-  - t: kill pane
-    h: ⌃b x
-  - t: pane ◀
-    h: ⌃b ←
-  - t: pane ▼
-    h: ⌃b ↓
-  - t: pane ▲
-    h: ⌃b ↑
-  - t: pane ▶
-    h: ⌃b →
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: last win
-    h: ⌃b l
-  - t: prev win
-    h: ⌃b p
-  - t: next win
-    h: ⌃b n
-  - t: choose win
-    h: ⌃b w
-  - t: session
-    h: ⌃b s
-  - t: detach
-    h: ⌃b d
-  - t: ◀
-    h: focus
-  - t: ▼
-    h: focus
-  - t: ▲
-    h: focus
-  - t: ▶
-    h: focus
-  - t: Close
-    h: window
-  - t: ▽
-    type: trans
-  - t: Base
-    h: drop all
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ◆
-    h: held
-    type: held
   - t: ▽
     type: trans
   - t: ▽
     type: trans
   Digits:
-  - t: ▽
-    type: trans
+  - '`'
   - '1'
   - '2'
   - '3'
@@ -462,8 +252,7 @@ layers:
   - '0'
   - t: ▽
     type: trans
-  - t: ▽
-    type: trans
+  - '~'
   - '-'
   - '='
   - ;
@@ -475,51 +264,21 @@ layers:
   - '?'
   - t: ▽
     type: trans
-  - t: ▽
-    type: trans
+  - ⇧
   - t: '123'
-    h: tapped
+    h: tap/hold
     type: held
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
+  - _
+  - +
+  - ':'
+  - '"'
+  - '{'
+  - '}'
   - t: \
     s: '|'
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: Layer
-    h: lock
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ✓
-    h: from Nav
-    type: held
-  - t: ▽
-    type: trans
-  Spare 7:
+  - ','
+  - .
+  - ''
   - t: ▽
     type: trans
   - t: ▽
@@ -538,137 +297,3 @@ layers:
     type: trans
   - t: ▽
     type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ▽
-    type: trans
-  - t: ✕
-    h: from Nav
-    type: held
-combos:
-- p:
-  - 1
-  - 2
-  k: Esc
-  l:
-  - Base
-- p:
-  - 19
-  - 20
-  k: Esc
-  l:
-  - Base
-- p:
-  - 25
-  - 26
-  k: Undo
-  l:
-  - Base
-- p:
-  - 27
-  - 28
-  k: Caps Word
-  l:
-  - Base
-- p:
-  - 30
-  - 31
-  k: Del
-  l:
-  - Base
-- p:
-  - 31
-  - 32
-  k: '-'
-  l:
-  - Base
-- p:
-  - 32
-  - 33
-  k: _
-  l:
-  - Base
-- p:
-  - 33
-  - 34
-  k: ':'
-  l:
-  - Base
-- p:
-  - 1
-  - 10
-  k: Lock
-  l:
-  - Base
-  draw_separate: true
-- p:
-  - 38
-  - 40
-  k: System
-  l:
-  - Base
-  draw_separate: true
