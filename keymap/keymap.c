@@ -100,33 +100,55 @@ enum custom_keycodes {
 static uint16_t thumb_arm_time   = THUMB_HOLD_ARM_TIME;
 static uint16_t thumb_chord_hold = THUMB_CHORD_HOLD;
 
-static uint16_t chord_key_time = 0;
-static bool     chord_key_seen = false;
+// The first other key pressed while a tap-hold key is down. The tap-hold settles
+// thumb_chord_hold ms after it: still held means a chord, let go means a roll.
+typedef struct {
+    keypos_t pos;
+    uint16_t down_at;
+    uint16_t chord_at;
+    bool     chord_seen;
+} hold_key_t;
 
-static bool space_l_down(keypos_t self) {
-    if (self.row == 4 && self.col == 4) {
-        return false;
+static hold_key_t space_l_hold = {.pos = {.row = 4, .col = 4}};
+static hold_key_t tab_hold     = {.pos = {.row = 2, .col = 0}};
+
+static void hold_key_track(hold_key_t *h, keyevent_t event) {
+    if (event.key.row == h->pos.row && event.key.col == h->pos.col) {
+        h->down_at    = event.time;
+        h->chord_seen = false;
+    } else if (!h->chord_seen && (matrix_get_row(h->pos.row) & ((matrix_row_t)1 << h->pos.col))) {
+        h->chord_at   = event.time;
+        h->chord_seen = true;
     }
-    return (matrix_get_row(4) & (1 << 4)) != 0;
+}
+
+static uint16_t adaptive_term(const hold_key_t *h, uint16_t pressed_at, uint16_t term) {
+    if (h->chord_seen) {
+        uint16_t d = TIMER_DIFF_16(h->chord_at, pressed_at);
+        if (d + thumb_chord_hold < term) {
+            return d + thumb_chord_hold;
+        }
+    }
+    return term;
 }
 
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
     if (keycode == LT(_NUM, KC_SPC)) {
-        if (chord_key_seen) {
-            uint16_t d = TIMER_DIFF_16(chord_key_time, record->event.time);
-            if (d + thumb_chord_hold < THUMB_TAPPING_TERM) {
-                return d + thumb_chord_hold;
-            }
-        }
-        return THUMB_TAPPING_TERM;
+        return adaptive_term(&space_l_hold, record->event.time, THUMB_TAPPING_TERM);
     }
     if (keycode == LT(_NAV, KC_TAB)) {
-        return 180;
+        return adaptive_term(&tab_hold, record->event.time, TAB_TAPPING_TERM);
     }
     return TAPPING_TERM;
 }
 
+// Tab's term is short enough that a slow tap can outlast it, so a release with
+// no other key pressed still types Tab, up to TAB_RETRO_TERM. Past that it was a
+// hold I changed my mind about.
 bool get_retro_tapping(uint16_t keycode, keyrecord_t *record) {
+    if (keycode == LT(_NAV, KC_TAB)) {
+        return TIMER_DIFF_16(record->event.time, tab_hold.down_at) < TAB_RETRO_TERM;
+    }
     return keycode == LT(_NUM, KC_SPC);
 }
 
@@ -521,12 +543,8 @@ bool pre_process_record_kb(uint16_t keycode, keyrecord_t *record) {
             }
         }
         if (record->event.pressed) {
-            if (k.row == 4 && k.col == 4) {
-                chord_key_seen = false;
-            } else if (!chord_key_seen && space_l_down(k)) {
-                chord_key_time = record->event.time;
-                chord_key_seen = true;
-            }
+            hold_key_track(&space_l_hold, record->event);
+            hold_key_track(&tab_hold, record->event);
         }
     }
     if (keycode == LT(_NAV, KC_TAB)) {

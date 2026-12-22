@@ -448,7 +448,7 @@ thumbs and `LT(_NAV,KC_TAB)`. What remains, and why:
 | no `PERMISSIVE_HOLD` | See below. |
 | `QUICK_TAP_TERM 0` | Tap a thumb, then hold it, and you get the layer rather than auto-repeating spaces. Key repeat is `QK_REP`. |
 
-Tapping term is **130 ms** for plain keys, **180 ms** for `LT(_NAV,KC_TAB)`, **200 ms** for the shift
+Tapping term is **130 ms** for plain keys, **120 ms** for `LT(_NAV,KC_TAB)`, **200 ms** for the shift
 dance, and **230 ms** for the three `LT(n,KC_SPC)` thumbs, via `get_tapping_term()`. The thumb figure
 is not taste - see below.
 

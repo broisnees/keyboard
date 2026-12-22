@@ -44,7 +44,8 @@ and `Space R`, four clean layers above Base.
   every key except `Fn` and the modifiers—**0 ms press latency**, filters switch bounce without ever blocking fast deliberate
   double-letters (`ll`, `oo`, `ss`, `tt`).
 - **`Tab`:** `Alt+Tab`, `Ctrl+Tab`, and `Shift+Tab` bypass tap-hold and fire on keydown. Holding
-  bare `Tab` (80 ms) opens Nav on both hands.
+  bare `Tab` opens Nav on both hands: 30 ms after the next key, or by itself at 120 ms. A lone press
+  under 300 ms still types `Tab`.
 - **`Space L`:** Tap = Space, hold = Symbols (80 ms arm for instant symbols; 30 ms release rule for
   fast chords).
 - **Layer lights:** Active layer keys light up in the layer's colour; toggle with `Fn + R`.

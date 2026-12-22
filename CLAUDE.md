@@ -237,6 +237,11 @@ EOF
   firmware changes on 2026-12-22, then worked after I pulled the keycaps and tugged the switches, with
   nothing flashed in between. Likely a loose switch or dust, not confirmed. Quick test: write `KC_F24`
   over the key's keycode through VIA and watch evdev for code 194. No event means the press never registered.
+- **`Tab` uses the same release rule as `Space L`.** Without it a key pressed inside the 80 ms arm sat in
+  the buffer until the 180 ms term, and lifting `Tab` before that gave Tab plus a letter. Now it settles
+  `THUMB_CHORD_HOLD` after the next key. `TAB_TAPPING_TERM` 120 is safe only because retro tapping still
+  types Tab for a lone press under `TAB_RETRO_TERM` (300 ms). Values reasoned from the code, not measured;
+  confirmed fast in use.
 - **`flash-th40.sh` mount race:** under `pipefail`, a `udisksctl mount` that lost to the desktop
   auto-mount exited the script silently with nothing written. Fixed with `|| true`.
 - **Tap-Super / hold-Super+Alt is impossible on this board, so don't re-attempt it.**

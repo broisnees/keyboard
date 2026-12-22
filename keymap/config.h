@@ -45,6 +45,8 @@
 #define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
 #define THUMB_HOLD_ARM_TIME 80
 #define THUMB_CHORD_HOLD 30
+#define TAB_TAPPING_TERM 120    // Nav on by itself after this, was 180
+#define TAB_RETRO_TERM 300      // a lone Tab press shorter than this still types Tab
 
 // ---------------------------------------------------------------------------
 // One-shot layer (123 key left of Z -> _DIG)
