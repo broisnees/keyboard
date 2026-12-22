@@ -26,6 +26,10 @@
 #define DEBOUNCE 8
 #define CHATTER_GUARD_MS 20
 
+// Wait after driving a column low, before reading its rows. 4 CPU cycles per
+// loop, so 90 is about 5 us at 72 MHz. Aimed at O, P and Fn missing presses.
+#define MATRIX_SETTLE_LOOPS 90
+
 // Counts matrix scans/second. Readable via `th40 scan-rate`.
 #define DEBUG_MATRIX_SCAN_RATE
 

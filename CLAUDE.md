@@ -27,8 +27,9 @@ cd qmk && make -j$(nproc) epomaker/th40:tapdance
 ./flash-th40.sh                  # then do the physical bootloader sequence
 ```
 
-**Never edit inside `qmk/`.** `th40.c` owns the `*_user` callbacks, so the keymap overrides the
-`*_kb` variants and calls through. The fork is unmodified and must stay that way - `git -C qmk
+**Never edit inside `qmk/`.** Since the 2026-12-22 fork update `th40.c` owns the `*_kb` callbacks
+(it used to own `*_user`), so the keymap defines the `*_user` variants and returns true to let the
+vendor code run after it. The fork is unmodified and must stay that way - `git -C qmk
 status` should show only the untracked symlink.
 
 **The real ceiling is ~83 KB of code, not 128 KB of flash.** Every image over ~83 KB failed to
@@ -225,6 +226,17 @@ EOF
   28 ms blocks chatter while keeping fast double-letters intact). Symbols (`Space L`) holds all 32
   ANSI symbols with zero Shift (`~`, `|`, `_ + : " { } < >` added); Digits (`123`) keeps real `,`
   and `.` for decimals/IPs; `Tab` (Nav) works on both hands and adds `KC_DEL` on `M`.
+- **The chatter guard must exempt `MO()` and modifiers.** A press it drops stays dropped until the key
+  is released, so one bounce on `Fn` meant no layer and no layer colour for the whole hold. Found by
+  reading the code 2026-12-22, not measured: `id_switch_matrix_state` returns zeros in this build.
+- **Matrix settle delay (2026-12-22, effect not yet measured).** The vendor code stubs every matrix
+  delay to nothing. `matrix_read_rows_on_col()` in `keymap.c` overrides QMK's weak version to wait
+  `MATRIX_SETTLE_LOOPS` before reading, aimed at `O`, `P` and `Fn` registering only sometimes. Never
+  use `wait_us()` there: this Cortex-M0 port has no realtime counter, so it sleeps for whole ticks.
+- **A key that registers only sometimes: check the switch before the firmware.** `Fn` failed through two
+  firmware changes on 2026-12-22, then worked after I pulled the keycaps and tugged the switches, with
+  nothing flashed in between. Likely a loose switch or dust, not confirmed. Quick test: write `KC_F24`
+  over the key's keycode through VIA and watch evdev for code 194. No event means the press never registered.
 - **`flash-th40.sh` mount race:** under `pipefail`, a `udisksctl mount` that lost to the desktop
   auto-mount exited the script silently with nothing written. Fixed with `|| true`.
 - **Tap-Super / hold-Super+Alt is impossible on this board, so don't re-attempt it.**
@@ -244,7 +256,7 @@ The keyboard is the source of truth. Read it back:
 ```bash
 lsusb -d 36b0:304e -v 2>/dev/null | grep -E "bcdDevice|iManufacturer"  # EPOMAKER / 0.04
 th40 config          # persistent settings + lock state
-th40 scan-rate       # 5000/sec with LTO; anything over ~1000 is healthy
+th40 scan-rate       # ~3500/sec with LTO and the settle delay; anything over ~1000 is healthy
 th40 selftest        # walk every lamp pattern
 ./chatter-watch.py   # type a sentence + Enter; prints what the board really sent
 ```

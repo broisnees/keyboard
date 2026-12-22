@@ -22,6 +22,7 @@
 #include "keyboard_common.h"
 #include "bootloader.h"
 #include "claude_led.h"
+#include "atomic_util.h"
 #ifdef VIA_ENABLE
 #    include "via.h"
 #endif
@@ -66,9 +67,8 @@ static void user_config_flush_if_due(void) {
     }
 }
 
-void housekeeping_task_kb(void) {
+void housekeeping_task_user(void) {
     user_config_flush_if_due();
-    housekeeping_task_user();
 }
 
 // DYNAMIC_KEYMAP_LAYER_COUNT is 8 (fs026_eeprom.h). Four active overlays;
@@ -408,7 +408,7 @@ static void layer_light_update(layer_state_t state) {
     }
 }
 
-bool rgb_matrix_indicators_advanced_kb(uint8_t led_min, uint8_t led_max) {
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     uint8_t r, g, b, v[3];
     claude_current_frame(&r, &g, &b, v);
 
@@ -438,7 +438,7 @@ bool rgb_matrix_indicators_advanced_kb(uint8_t led_min, uint8_t led_max) {
         }
     }
 
-    return rgb_matrix_indicators_advanced_user(led_min, led_max);
+    return true;
 }
 
 layer_state_t layer_state_set_kb(layer_state_t state) {
@@ -451,21 +451,53 @@ layer_state_t layer_state_set_kb(layer_state_t state) {
 // Init and key processing
 // ===========================================================================
 
-void keyboard_post_init_kb(void) {
+void keyboard_post_init_user(void) {
     eeconfig_read_user_datablock(&user_config, 0, sizeof(user_config));
     rgb_matrix_enable_noeeprom();
     if (rgb_matrix_get_mode() == RGB_MATRIX_NONE) {
         rgb_matrix_mode_noeeprom(RGB_MATRIX_CUSTOM_CLAUDE_AURA);
     }
     bus_set_claude(CLAUDE_IDLE);
-    keyboard_post_init_user();
+}
+
+// Replaces QMK's weak column scan. The vendor code stubs every matrix delay to
+// nothing, so rows are read the instant a column goes low and a key with a
+// high-resistance contact may not have pulled its row down yet.
+void matrix_read_rows_on_col(matrix_row_t current_matrix[], uint8_t current_col, matrix_row_t row_shifter) {
+    static const pin_t cols[MATRIX_COLS] = MATRIX_COL_PINS;
+    static const pin_t rows[MATRIX_ROWS] = MATRIX_ROW_PINS;
+
+    ATOMIC_BLOCK_FORCEON {
+        gpio_set_pin_output(cols[current_col]);
+        gpio_write_pin_low(cols[current_col]);
+    }
+    // Not wait_us(): this Cortex-M0 port has no realtime counter, so wait_us()
+    // sleeps for whole scheduler ticks. 4 cycles per pass.
+    uint32_t n = MATRIX_SETTLE_LOOPS;
+    __asm__ volatile("1: sub %0, #1\n bne 1b\n" : "+l"(n) : : "cc");
+    for (uint8_t r = 0; r < MATRIX_ROWS; r++) {
+        if (gpio_read_pin(rows[r])) {
+            current_matrix[r] &= ~row_shifter;
+        } else {
+            current_matrix[r] |= row_shifter;
+        }
+    }
+    ATOMIC_BLOCK_FORCEON {
+        gpio_set_pin_input_high(cols[current_col]);
+    }
 }
 
 static bool tab_mod_bypass = false;
 
-// Software per-key chatter guard across all 44 keys: drops any physically
-// impossible re-press within CHATTER_GUARD_MS after a key's own release, with
-// zero added latency on real presses.
+// Software per-key chatter guard: drops any physically impossible re-press
+// within CHATTER_GUARD_MS after a key's own release, with zero added latency on
+// real presses. A dropped press stays dropped until the key is let go, so keys
+// that are held (Fn, Shift, Ctrl, Alt, Gui) are exempt: one bounce would leave
+// them dead for the whole hold, and a repeated layer-on or modifier types nothing.
+static bool chatter_exempt(uint16_t keycode) {
+    return IS_QK_MOMENTARY(keycode) || IS_MODIFIER_KEYCODE(keycode);
+}
+
 static uint32_t chatter_rel_time[MATRIX_ROWS][MATRIX_COLS];
 static bool     chatter_has_rel[MATRIX_ROWS][MATRIX_COLS];
 static bool     chatter_swallow[MATRIX_ROWS][MATRIX_COLS];
@@ -475,7 +507,7 @@ bool pre_process_record_kb(uint16_t keycode, keyrecord_t *record) {
         keypos_t k = record->event.key;
         if (k.row < MATRIX_ROWS && k.col < MATRIX_COLS) {
             if (record->event.pressed) {
-                if (chatter_has_rel[k.row][k.col] && timer_elapsed32(chatter_rel_time[k.row][k.col]) < CHATTER_GUARD_MS) {
+                if (!chatter_exempt(keycode) && chatter_has_rel[k.row][k.col] && timer_elapsed32(chatter_rel_time[k.row][k.col]) < CHATTER_GUARD_MS) {
                     chatter_swallow[k.row][k.col] = true;
                     return false;
                 }
@@ -513,7 +545,7 @@ bool pre_process_record_kb(uint16_t keycode, keyrecord_t *record) {
     return pre_process_record_user(keycode, record);
 }
 
-bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (record->event.pressed && record->event.key.col < MATRIX_COLS) {
         claude_rain_kick[record->event.key.col] = record->event.key.row + 1;
     }
@@ -554,7 +586,7 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
                 return false;
         }
     }
-    return process_record_user(keycode, record);
+    return true;
 }
 
 // clang-format off

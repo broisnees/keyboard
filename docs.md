@@ -41,7 +41,7 @@ and `Space R`, four clean layers above Base.
 ### Performance & anti-chatter
 
 - **Debounce:** `asym_eager_defer_pk` (`8 ms`) + `20 ms` per-key chatter guard (`28 ms` total) on
-  all 44 keys—**0 ms press latency**, filters switch bounce without ever blocking fast deliberate
+  every key except `Fn` and the modifiers—**0 ms press latency**, filters switch bounce without ever blocking fast deliberate
   double-letters (`ll`, `oo`, `ss`, `tt`).
 - **`Tab`:** `Alt+Tab`, `Ctrl+Tab`, and `Shift+Tab` bypass tap-hold and fire on keydown. Holding
   bare `Tab` (80 ms) opens Nav on both hands.

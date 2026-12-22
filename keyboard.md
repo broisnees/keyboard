@@ -38,7 +38,7 @@ at the one above.
 | | |
 |---|---|
 | Local clone | `/home/nees/key/qmk` |
-| Pinned at | `3117f91a0420b2aa56fd46d5a224735edd937a44` (2026-07-31) |
+| Pinned at | `f2d11340e4ba6c3457c7d4b74dbd5b06bc0dc172` (2026-11-06) |
 | Keyboard dir | `keyboards/epomaker/th40/` |
 | Our keymap | `keyboards/epomaker/th40/keymaps/tapdance/` |
 
@@ -90,7 +90,7 @@ matter if you ever redo that conversion:
 `Alt`+`Tab` outright: a tap-hold emits the tap on RELEASE, so nothing fired until the finger came up,
 and holding Tab past the tapping term gave `_NAV` and no Tab at all.
 
-This is **not** fixable from `process_record_kb`. For a tap-hold key, `action_tapping.c` buffers the
+This is **not** fixable from `process_record_user`. For a tap-hold key, `action_tapping.c` buffers the
 keydown and calls `process_record()` only once it has *decided*, so any hook there runs after the
 damage. `pre_process_record_kb()` runs in `action_exec()` (`action.c:133`) **before**
 `action_tapping_process()`, and returning false from it skips the tap-hold machinery for that event.
@@ -99,7 +99,7 @@ So: if `get_mods() | get_oneshot_mods()` is non-zero on the Tab keydown, the use
 `Alt`+`Tab` / `Ctrl`+`Tab` / `Shift`+`Tab` and never reaching for a layer. `register_code(KC_TAB)` on
 the press, `unregister_code` on the release (tracked by `tab_mod_bypass`), so it behaves exactly like
 a plain Tab key including OS auto-repeat. The `secure_is_locked()` guard matters - without it a locked
-board would still emit Tab, since `pre_process` runs before the swallow in `process_record_kb`.
+board would still emit Tab, since `pre_process` runs before the swallow in `process_record_user`.
 
 Consequence, accepted deliberately: `_NAV` is unreachable from Tab while a modifier is held. The
 right space bar is the other route and is unaffected.
@@ -224,9 +224,9 @@ Note this also rules out the obvious workaround: selecting `RGB_MATRIX_NONE` ins
 doesn't help, because `RGB_MATRIX_NONE` **is** effect 0.
 
 The fix is a custom effect, `CLAUDE_BLACKOUT`, that renders every key LED black but has a **non-zero
-effect index**, so the indicator path keeps running. `RM_TOGG` is intercepted in `process_record_kb`
+effect index**, so the indicator path keeps running. `RM_TOGG` is intercepted in `process_record_user`
 and switches to it instead of calling `rgb_matrix_disable()`; the previous mode is remembered in
-EEPROM and restored on the next press. `keyboard_post_init_kb()` also force-enables the matrix,
+EEPROM and restored on the next press. `keyboard_post_init_user()` also force-enables the matrix,
 since indicators render only while it runs.
 
 Effects never touch LEDs 44-46 anyway: they carry `flags = 0`, and `RGB_MATRIX_TEST_LED_FLAGS()`
@@ -296,7 +296,7 @@ session start, so they take effect after a restart.
 | `CLAUDE_RAIN` | `_MEDIA`, top row | Matrix rain in the Claude state colour, and **every keypress drops a fresh bright head on that column** |
 
 **Layer lights** are not an effect: they paint over whichever effect is running, from
-`rgb_matrix_indicators_advanced_kb()`, the same hook that draws the lamps. When a layer above Base is
+`rgb_matrix_indicators_advanced_user()`, the same hook that draws the lamps. When a layer above Base is
 on, keys that are not `KC_TRNS`/`KC_NO` on it take the layer's colour, its activator keys go white,
 the rest go black. The lit set is a 44-bit mask rebuilt in `layer_state_set_kb()` on every layer
 change, never per frame: with VIA the keymap lives in emulated EEPROM, and 44 lookups per animation
@@ -304,7 +304,7 @@ frame would come out of the scan rate. LED *i* is layout key *i* (`g_led_config`
 indexes both. Brightness floors at 96 so it shows on a dimmed or blacked-out board. Toggle:
 `UC_LAYL` (`Fn`+`T`), persisted as `user_config.layer_lights`, default on.
 
-The rain seeds itself from `claude_rain_kick[]`, written by `process_record_kb` with the exact
+The rain seeds itself from `claude_rain_kick[]`, written by `process_record_user` with the exact
 matrix column you hit - more precise than going through the hit tracker's pixel coordinates, and it
 costs nothing since that hook already sees every keypress. Column heads advance in 1/16-row units on
 a 28 ms tick, each at its own speed, and the simulation steps only when `params->iter == 0` so it
@@ -317,7 +317,7 @@ inside `rgb_matrix.c`, so `claude_state` has to be a real global, not a file-sta
 
 Holding a brightness key fires many changes a second, and this board's EEPROM is emulated in flash -
 committing each one stalls the matrix scan and burns write cycles. Settings changes now mark a dirty
-flag and `housekeeping_task_kb()` flushes once **750 ms** after the last change.
+flag and `housekeeping_task_user()` flushes once **750 ms** after the last change.
 
 ### Caps Word, combos, one-shots, swap hands
 
@@ -377,7 +377,7 @@ One-shot mods use `ONESHOT_TIMEOUT 3000` and `ONESHOT_TAP_TOGGLE 2` - tap twice 
 - **Layer lock** (`QK_LLCK`) sits on the quote-key position of `_NAV`, `_NUM`, `_MEDIA` and `_DIG`,
   replacing the `MO(0)` placeholders that did nothing. `LAYER_LOCK_IDLE_TIMEOUT 60000` releases a
   forgotten lock - a stuck layer is indistinguishable from a broken board. Since 2026-10-05
-  `process_record_kb` owns the press (it runs before `process_layer_lock`, `quantum.c:355` vs
+  `process_record_user` owns the press (it runs before `process_layer_lock`, `quantum.c:355` vs
   `:435`): with another key down or a 123 one-shot pending it does the stock `layer_lock_invert()`;
   with **nothing** held it is "go home" - `layer_lock_all_off()`, `reset_oneshot_layer()`,
   `layer_clear()`. Stock only inverts the top layer's lock, so a double-tapped Digits (a toggled
@@ -421,7 +421,7 @@ Both were built, worked, and were then removed at the owner's request (`= no` in
 The code paths remain behind `#ifdef` guards, so re-enabling is a one-line `rules.mk` edit - the
 ~83 KB ceiling is no obstacle with LTO on. Two findings from that work stay relevant:
 
-- **Never write EEPROM in `keyboard_post_init_kb`.** `autocorrect_enable()/disable()` call
+- **Never write EEPROM in `keyboard_post_init_user`.** `autocorrect_enable()/disable()` call
   `eeconfig_update_keymap()`. Autocorrect state persists natively in `keymap_config` anyway -
   QMK's own eeconfig default is even "enabled" - so keymap-side persistence for it is redundant
   *and* dangerous. Auto Shift has no native persistence; its opt-in flag lives in the user
@@ -750,7 +750,7 @@ The third is implemented and still in the keymap (`CLAUDE_SUB_BOOTLOADER`, chose
 on `Spi_Send_Recv_Flg` / `ES_SPI_ACK_IO` / `Reset_Save_Flash` before remapping flash to boot. We call
 it from `via_command_kb()`, which runs in the USB callback context, where those flags likely never
 settle - so it times out after 36000 iterations and resets *without* the remap. Deferring the call to
-the main loop (set a flag in `via_command_kb()`, act on it in a `housekeeping_task_kb()` override
+the main loop (set a flag in `via_command_kb()`, act on it in a `housekeeping_task_user()` override
 that still calls `housekeeping_task_user()`) is the standard fix for exactly this class of problem.
 
 ### 5b. Confirm it's in the bootloader
